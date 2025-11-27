@@ -4,13 +4,13 @@
 # so it's best to be invoked at server startup
 
 # device info
-ROUTER=MikroTik # additional name used in the name of the created backup files
-ROUTER_USERNAME= # ROUTER_USERNAMEistrator account name
-PRIVATE_KEY_DIR= # PRIVATE_KEY_DIR used for authentication
-ROUTER_HOSTNAME= # ROUTER_HOSTNAME of the device, if no ROUTER_HOSTNAME is present an IP of the device is also acceptable
+#ROUTER=MikroTik # additional name used in the name of the created backup files
+#ROUTER_USERNAME= # ROUTER_USERNAMEistrator account name
+#PRIVATE_KEY_DIR= # PRIVATE_KEY_DIR used for authentication
+#ROUTER_HOSTNAME= # ROUTER_HOSTNAME of the device, if no ROUTER_HOSTNAME is present an IP of the device is also acceptable
 
 # filesystem info
-BACKUP_DIR="/backups/${ROUTER}" # Directory to store backups (make sure the script has access to it)
+BACKUP_DIR="backups/${ROUTER}" # Directory to store backups (make sure the script has access to it)
 LOG_FILE="/var/log/backup-tool-${ROUTER}" # Directory to store backups
 
 # Ensure the backup directory exists
@@ -19,10 +19,10 @@ mkdir -p "$BACKUP_DIR"
 # Function to create a backup with a timestamp
 create_backup() {
   # create backup on the device
-  ssh -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME} "system backup save name=tmp"
+  ssh -o "StrictHostKeyChecking no" -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME} "system backup save name=tmp"
 
   # copy the backup over
-  scp -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME}:/tmp.backup tmp.backup
+  scp -o "StrictHostKeyChecking no" -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME}:/tmp.backup tmp.backup
 
   if [[ ! -f "tmp.backup" ]]; then
     echo "[ERROR] Backup was not copied from the device!" >> ${LOG_FILE}
@@ -30,7 +30,7 @@ create_backup() {
   fi
 
 	  # remove from backup file from device
-	  ssh -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME} "file remove tmp.backup"
+	  ssh -o "StrictHostKeyChecking no" -i ${PRIVATE_KEY_DIR} ${ROUTER_USERNAME}@${ROUTER_HOSTNAME} "file remove tmp.backup"
 
   local suffix="$1"  # Suffix to indicate the type of backup (hourly,daily,weekly,monthly)
 
