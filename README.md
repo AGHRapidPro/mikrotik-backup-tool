@@ -23,7 +23,7 @@ ssh-keygen -t ed25519 -N "" -f private.key
 2. Adjust environmental variables in `config.env`  according to your needs:
 ```
 ROUTER_USERNAME=admin
-PRIVATE_KEY_DIR=private.key
+PRIVATE_KEY_PATH=private.key
 ROUTER_HOSTNAME=198.168.88.1
 ROUTER=MikroTik
 ```
